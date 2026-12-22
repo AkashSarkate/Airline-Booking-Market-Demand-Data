@@ -1,9 +1,16 @@
 {% extends "layout.html" %}
 {% block content %}
-<h2>📋 Bookmarked Routes</h2>
-<ul class="list-group">
-    {% for b in bookmarks %}
-        <li class="list-group-item">{{ b.route }} — ${{ b.price }} on {{ b.date }}</li>
-    {% endfor %}
-</ul>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">📋 Bookmarked Routes</h2>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</div>
+{% if bookmarks %}
+    <ul class="list-group">
+        {% for b in bookmarks %}
+            <li class="list-group-item">{{ b.route }} — ${{ '%.2f'|format(b.price) }} on {{ b.date }}</li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div class="alert alert-info">No routes bookmarked yet.</div>
+{% endif %}
 {% endblock %}

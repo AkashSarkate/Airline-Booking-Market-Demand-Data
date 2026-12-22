@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+*.log
+
+# Local database & environment
+database.db
+*.db
+instance/
+.env
+
+# Testing
+.pytest_cache/
+.coverage
+
+# System & IDE
+.DS_Store
+.vscode/
+.idea/

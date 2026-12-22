@@ -1,50 +1,60 @@
 {% extends "layout.html" %}
 {% block content %}
-<h2 class="text-center mb-4">✈️ Airline Market Dashboard</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">✈️ Airline Market Dashboard</h2>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin') }}">View Bookmarks</a>
+</div>
 
-<form class="row mb-4" method="get">
-    <div class="col">
+<form class="row g-2 mb-4" method="get">
+    <div class="col-md-5">
         <input type="text" name="from" class="form-control" placeholder="From (e.g., SYD)" value="{{ origin or '' }}">
     </div>
-    <div class="col">
+    <div class="col-md-5">
         <input type="text" name="to" class="form-control" placeholder="To (e.g., MEL)" value="{{ destination or '' }}">
     </div>
-    <div class="col">
-        <button class="btn btn-primary" type="submit">Filter</button>
+    <div class="col-md-2 d-flex gap-2">
+        <button class="btn btn-primary flex-grow-1" type="submit">Filter</button>
+        {% if origin or destination %}
+            <a class="btn btn-outline-secondary" href="{{ url_for('dashboard') }}">Reset</a>
+        {% endif %}
     </div>
 </form>
 
-<h4>📍 Popular Routes</h4>
-<ul class="list-group mb-4">
-    {% for route, count in insights.popular_routes.items() %}
-        <li class="list-group-item d-flex justify-content-between">
-            {{ route }} — {{ count }} bookings
-            <a class="btn btn-sm btn-outline-success" href="{{ url_for('bookmark', flight_id=loop.index) }}">Bookmark</a>
-        </li>
-    {% endfor %}
-</ul>
+{% if not insights.popular_routes %}
+    <div class="alert alert-info">No flights matched your filter criteria.</div>
+{% else %}
+    <h4>📍 Popular Routes</h4>
+    <ul class="list-group mb-4">
+        {% for route, count in insights.popular_routes.items() %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>{{ route }} — {{ count }} booking{{ 's' if count != 1 else '' }}</span>
+                <a class="btn btn-sm btn-outline-success" href="{{ url_for('bookmark', flight_id=insights.route_flight_ids[route]) }}">Bookmark</a>
+            </li>
+        {% endfor %}
+    </ul>
 
-<h4>💰 Average Prices</h4>
-<ul class="list-group mb-4">
-    {% for route, price in insights.avg_price.items() %}
-        <li class="list-group-item">{{ route }} — ${{ price }}</li>
-    {% endfor %}
-</ul>
+    <h4>💰 Average Prices</h4>
+    <ul class="list-group mb-4">
+        {% for route, price in insights.avg_price.items() %}
+            <li class="list-group-item">{{ route }} — ${{ '%.2f'|format(price) }}</li>
+        {% endfor %}
+    </ul>
 
-<h4>📆 High Demand Dates</h4>
-<ul class="list-group mb-4">
-    {% for date, count in insights.high_demand_dates.items() %}
-        <li class="list-group-item">{{ date }} — {{ count }} bookings</li>
-    {% endfor %}
-</ul>
+    <h4>📆 High Demand Dates</h4>
+    <ul class="list-group mb-4">
+        {% for date, count in insights.high_demand_dates.items() %}
+            <li class="list-group-item">{{ date }} — {{ count }} booking{{ 's' if count != 1 else '' }}</li>
+        {% endfor %}
+    </ul>
 
-<h4>📊 Popular Routes Chart</h4>
-<div class="card p-3 mb-4">
-    {{ insights.chart_html | safe }}
-</div>
+    <h4>📊 Popular Routes Chart</h4>
+    <div class="card p-3 mb-4">
+        {{ insights.chart_html | safe }}
+    </div>
 
-<h4>📈 Price Trend Chart</h4>
-<div class="card p-3">
-    {{ insights.price_chart | safe }}
-</div>
+    <h4>📈 Price Trend Chart</h4>
+    <div class="card p-3">
+        {{ insights.price_chart | safe }}
+    </div>
+{% endif %}
 {% endblock %}
